@@ -13,7 +13,7 @@ This document tracks the full development plan for `tini-git`, organized by phas
 - `Repository.find()` can discover a repo from any subdirectory
 - All 4 core test cases pass in `tests/test_repository.py`
 
-**Status: ✅ Completed (cleanup items remain)**
+**Status: Completed (cleanup items remain)**
 
 ### Core implementation
 - [x] `Repository.__init__` — stores `worktree` as absolute path, derives `gitdir = worktree/.tinigit`
@@ -45,7 +45,7 @@ This document tracks the full development plan for `tini-git`, organized by phas
 - `tinigit cat-file -p <sha>` reads, decompresses, and prints the original content
 - SHA produced by `tinigit hash-object` matches `git hash-object` on the same file
 
-**Status: 🔲 Not started**
+**Status: Not started**
 
 ### B1 — Background knowledge (verify understanding before coding)
 - [ ] SHA-1: any-length input → fixed 40-character hex digest
@@ -92,7 +92,7 @@ This document tracks the full development plan for `tini-git`, organized by phas
 - `tinigit write-tree` serializes the working directory into a Tree object and prints its SHA
 - `tinigit ls-tree <sha>` lists the mode, type, SHA, and name of each entry in a Tree
 
-**Status: 🔲 Not started**
+**Status: Not started**
 
 - [ ] Design the Tree object binary format (mode + space + name + null + raw 20-byte SHA per entry)
 - [ ] `write_tree(repo, path)` — recursively build Tree objects from the working directory
@@ -110,7 +110,7 @@ This document tracks the full development plan for `tini-git`, organized by phas
 **Expected output:**
 - `tinigit commit -m "message"` creates a Commit object pointing to the current tree and updates `HEAD`
 
-**Status: 🔲 Not started**
+**Status: Not started**
 
 - [ ] Design the Commit object text format (tree, parent, author, committer, blank line, message)
 - [ ] `write_commit(repo, tree_sha, parent_sha, author, message)` — serialize and store
@@ -125,7 +125,7 @@ This document tracks the full development plan for `tini-git`, organized by phas
 
 **Objective:** Properly manage the `HEAD` pointer — a symbolic reference that tracks the currently checked-out branch.
 
-**Status: 🔲 Not started**
+**Status: Not started**
 
 - [ ] `read_head(repo)` — parse `HEAD` as either a symbolic ref (`ref: refs/heads/<branch>`) or a detached SHA
 - [ ] `write_head(repo, ref_or_sha)` — update `HEAD`
@@ -137,7 +137,7 @@ This document tracks the full development plan for `tini-git`, organized by phas
 
 **Objective:** Create and delete named branches (refs stored under `refs/heads/`).
 
-**Status: 🔲 Not started**
+**Status: Not started**
 
 - [ ] `tinigit branch <name>` — create a branch pointing to the current commit
 - [ ] `tinigit branch -d <name>` — delete a branch ref
@@ -149,7 +149,7 @@ This document tracks the full development plan for `tini-git`, organized by phas
 
 **Objective:** Restore the working directory to the state of a given commit or branch, and update `HEAD`.
 
-**Status: 🔲 Not started**
+**Status: Not started**
 
 - [ ] `tinigit checkout <branch|sha>` — resolve ref or SHA → Commit → Tree, restore files to disk
 - [ ] Update `HEAD` to the target branch or enter detached HEAD mode
@@ -161,7 +161,7 @@ This document tracks the full development plan for `tini-git`, organized by phas
 
 **Objective:** Walk the commit chain from HEAD and display commit history.
 
-**Status: 🔲 Not started**
+**Status: Not started**
 
 - [ ] `tinigit log` — prints SHA, author, date, and message for each commit in reverse-chronological order
 
@@ -171,7 +171,7 @@ This document tracks the full development plan for `tini-git`, organized by phas
 
 **Objective:** Compare two snapshots and show which lines were added or removed.
 
-**Status: 🔲 Not started**
+**Status: Not started**
 
 - [ ] `tinigit diff <sha1> <sha2>` — compare the trees of two commits line by line
 
@@ -181,7 +181,7 @@ This document tracks the full development plan for `tini-git`, organized by phas
 
 **Objective:** Combine two diverged branches using a three-way merge. Detect and report conflicts.
 
-**Status: 🔲 Not started**
+**Status: Not started**
 
 - [ ] Find the common ancestor (merge base)
 - [ ] Three-way merge at the file level
@@ -194,7 +194,7 @@ This document tracks the full development plan for `tini-git`, organized by phas
 
 **Objective:** Simulate a remote repository; transfer objects and synchronize refs.
 
-**Status: 🔲 Not started**
+**Status: Not started**
 
 - [ ] `tinigit push <remote>` — send missing objects and update remote refs
 - [ ] `tinigit pull <remote>` — fetch objects and fast-forward local refs
@@ -205,7 +205,7 @@ This document tracks the full development plan for `tini-git`, organized by phas
 
 **Objective:** Find and remove objects that are no longer reachable from any ref.
 
-**Status: 🔲 Not started**
+**Status: Not started**
 
 - [ ] Walk all refs to collect reachable SHAs
 - [ ] Delete unreachable object files
@@ -217,7 +217,7 @@ This document tracks the full development plan for `tini-git`, organized by phas
 
 **Objective:** Pack loose objects into a single compressed file to reduce storage and improve I/O efficiency.
 
-**Status: 🔲 Not started**
+**Status: Not started**
 
 - [ ] Implement packfile read/write (`.pack` + `.idx`)
 - [ ] Delta compression between similar objects
@@ -228,7 +228,7 @@ This document tracks the full development plan for `tini-git`, organized by phas
 
 **Objective:** Profile and optimize hot paths — I/O, index lookups, and in-memory caching.
 
-**Status: 🔲 Not started**
+**Status: Not started**
 
 - [ ] Benchmark current I/O on large repos
 - [ ] Introduce a flat-file index structure
