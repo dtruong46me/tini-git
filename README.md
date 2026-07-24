@@ -15,18 +15,37 @@ Sau khi cài đặt, bạn có thể sử dụng câu lệnh CLI `tinigit` ở b
 
 ## Cấu trúc Câu lệnh CLI (`tinigit`) hoạt động như thế nào?
 
-Bạn có thể thắc mắc làm sao gói Python này có thể cài đặt được lệnh `tinigit` để gọi trực tiếp trên terminal. Bí quyết nằm ở file `pyproject.toml` và module `argparse` của Python:
+Bạn có thể thắc mắc làm sao gói Python này có thể cài đặt được lệnh `tinigit` để gọi trực tiếp trên terminal. Bí quyết nằm ở file `pyproject.toml` qua cơ chế **entry-points** của Python.
 
-1. **Trong `pyproject.toml`**: 
-   Chúng ta khai báo một entry-point (điểm bắt đầu) cho package tại mục `[project.scripts]`:
+1. **Cấu hình trong `pyproject.toml`**: 
+   Chúng ta khai báo lệnh CLI tại mục `[project.scripts]`:
    ```toml
    [project.scripts]
-   tinigit = "tini_git.cli:main"
+   tinigit = "tinigit.cli:main"
    ```
-   Điều này nói với `pip` rằng: "Khi cài đặt gói này, hãy tạo một executable (file thực thi) tên là `tinigit` và khi người dùng gõ lệnh này, hãy chạy hàm `main()` nằm trong file `src/tini_git/cli.py`".
+   Cú pháp này có nghĩa là: 
+   - `tinigit` (bên trái dấu `=`): Tên của lệnh (executable) sẽ được tạo ra trên hệ thống.
+   - `"tinigit.cli:main"` (bên phải): Khi gõ lệnh trên, Python sẽ tìm module `tinigit.cli` và thực thi hàm `main()`.
 
-2. **Trong `src/tini_git/cli.py`**:
-   Hàm `main()` sử dụng thư viện `argparse` để phân tích (parse) các đối số truyền vào từ terminal (ví dụ lệnh `init`). Nó gọi trực tiếp các tính năng core trong `repository.py` để xử lý logic.
+2. **Cách thử nghiệm thay đổi tên lệnh**:
+   Để hiểu rõ hơn, bạn có thể thử tự đổi tên lệnh này thành một tên khác (ví dụ: `mygit`) và xem kết quả.
+
+   **Bước 1:** Mở file `pyproject.toml` và sửa phần `[project.scripts]` thành:
+   ```toml
+   [project.scripts]
+   mygit = "tinigit.cli:main"
+   ```
+   **Bước 2:** Cài đặt lại package để hệ thống cập nhật lệnh mới (chạy lệnh này trong terminal, tại thư mục gốc của dự án):
+   ```bash
+   pip install -e .
+   ```
+   **Bước 3:** Chạy thử lệnh mới! Bây giờ lệnh `tinigit` cũ có thể đã bị thay thế, bạn hãy gõ:
+   ```bash
+   mygit --help
+   ```
+   Bạn sẽ thấy lệnh `mygit` hoạt động y hệt như `tinigit` trước đó vì nó trỏ đến cùng một hàm `main()`!
+
+   *(Sau khi thử nghiệm xong, bạn nhớ đổi lại thành `tinigit = "tinigit.cli:main"` và chạy lại `pip install -e .` nhé).*
 
 ## Tài liệu chi tiết
 
