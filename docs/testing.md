@@ -1,31 +1,71 @@
-# Hướng dẫn Kiểm thử (Testing Guide)
+# Testing Guide
 
-Dự án sử dụng `pytest` làm framework để kiểm thử (testing). Việc kiểm thử được tự động hóa để đảm bảo các thành phần nội bộ của `tini-git` hoạt động chính xác mà không làm xáo trộn file của người dùng.
+`tini-git` uses `pytest` as its testing framework. All tests run in isolated temporary directories provided by pytest fixtures — no `.tinigit/` folders are ever created in your actual project tree.
 
-## Cài đặt thư viện test
-Đảm bảo bạn đã cài đặt môi trường test bằng cách chạy:
+---
+
+## Setup
+
 ```bash
 pip install pytest
 ```
 
-## Cách chạy test
-Để chạy toàn bộ các tests trong dự án, đứng ở thư mục gốc (nơi chứa file `pyproject.toml`) và gõ:
-```bash
-pytest tests/
-```
+---
 
-Bạn cũng có thể chạy ở chế độ chi tiết (verbose) để xem cụ thể test nào pass:
+## Running Tests
+
+From the project root (where `pyproject.toml` lives):
+
 ```bash
+# Run all tests
+pytest tests/
+
+# Verbose output — shows each test name and pass/fail status
 pytest -v tests/
 ```
 
-## Cấu trúc của Test
-Các file test được đặt trong thư mục `tests/`. Ví dụ với file `tests/test_repository.py`:
-- **Sử dụng `tmp_path`**: `pytest` cung cấp một fixture (công cụ hỗ trợ) tên là `tmp_path`. Nó tự động tạo ra một thư mục ảo trống rỗng dành riêng cho mỗi test, sau đó tự động xóa đi khi test kết thúc. Chúng ta sử dụng nó để khởi tạo repo ảo nhằm tránh tạo thư mục `.tinigit` lung tung trên máy thật của bạn.
-- **Assertions (`assert`)**: Logic test sử dụng lệnh `assert` để so sánh kết quả thực tế và kết quả mong muốn. Ví dụ, `assert os.path.exists(repo.gitdir)` sẽ kiểm tra xem thư mục `.tinigit` có thực sự được tạo ra hay không. Nếu không, test sẽ đánh dấu là Thất bại (Failed).
+---
 
-## Viết Test mới
-Khi bạn phát triển chức năng mới (ví dụ lệnh `add`), bạn nên:
-1. Tạo một hàm mới bắt đầu bằng chữ `test_` (ví dụ `test_add_file_to_index(tmp_path)`).
-2. Viết logic giả lập người dùng gọi hàm của bạn.
-3. Chạy `pytest` để xác nhận mã của bạn xử lý đúng đắn và không gây lỗi cho các logic cũ.
+## Test Structure
+
+Tests live in the `tests/` directory. Each file covers one module:
+
+| Test file | Module under test |
+|---|---|
+| `tests/test_repository.py` | `tinigit.repository` |
+| `tests/test_objects.py` *(Phase 2)* | `tinigit.objects` |
+
+### Key conventions
+
+- **`tmp_path` fixture**: pytest automatically provides a fresh, empty temporary directory for each test and cleans it up afterwards. Always use `tmp_path` when you need to create files or initialize repos — never use hardcoded paths.
+- **`assert` statements**: tests fail when an assertion is false. For example, `assert os.path.exists(repo.gitdir)` confirms `.tinigit/` was actually created.
+- **`pytest.raises(Exception, match=...)`**: use this to assert that a specific exception is raised with the expected message.
+
+---
+
+## Writing New Tests
+
+When you implement a new feature (e.g. `hash-object`):
+
+1. Create `tests/test_<module>.py` if it doesn't exist yet.
+2. Name each test function starting with `test_` (e.g. `test_hash_same_content_twice`).
+3. Use `tmp_path` to set up any files or repos the test needs.
+4. Write assertions that verify both the happy path *and* error cases.
+5. Run `pytest -v tests/` to confirm all existing tests still pass.
+
+### Example
+
+```python
+def test_init_repository(tmp_path):
+    repo_dir = tmp_path / "my_repo"
+    repo_dir.mkdir()
+
+    repo = Repository.init(str(repo_dir))
+
+    assert os.path.isdir(repo.gitdir)
+    assert os.path.exists(repo.gitdir_path("objects"))
+    assert os.path.exists(repo.gitdir_path("refs", "heads"))
+
+    with open(repo.gitdir_path("HEAD")) as f:
+        assert f.read() == "ref: refs/heads/master\n"
+```

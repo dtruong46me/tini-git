@@ -1,54 +1,111 @@
 # tini-git
 
-A tiny, educational Git implementation from scratch in Python. The goal of this project is to build a minimal version of version control system similar to Git to understand its internal data structures and mechanics.
+A tiny, educational Git implementation built from scratch in Python. The goal of this project is to reconstruct the core internals of Git — its object model, data structures, and mechanics — phase by phase, from first principles.
+
+> **This is a learning project.** Each phase introduces one real Git concept, implemented just enough to understand how it truly works under the hood.
+
+---
 
 ## Installation
 
-This project is configured as a standard Python package using `pyproject.toml`. 
+This project is packaged as a standard Python package via `pyproject.toml`.
 
-To install the package in "editable" mode for development:
+**Recommended: use a dedicated virtual environment, not your base environment.**
+
 ```bash
+# Create and activate an environment
+conda create -n myenv python=3.11
+conda activate myenv
+
+# Install in editable (development) mode from the project root
 pip install -e .
+
+# Verify
+pip show tinigit
 ```
 
-Sau khi cài đặt, bạn có thể sử dụng câu lệnh CLI `tinigit` ở bất kỳ đâu trong terminal của bạn.
+Once installed, the `tinigit` CLI command is available anywhere in your terminal.
 
-## Cấu trúc Câu lệnh CLI (`tinigit`) hoạt động như thế nào?
+---
 
-Bạn có thể thắc mắc làm sao gói Python này có thể cài đặt được lệnh `tinigit` để gọi trực tiếp trên terminal. Bí quyết nằm ở file `pyproject.toml` qua cơ chế **entry-points** của Python.
+## Usage
 
-1. **Cấu hình trong `pyproject.toml`**: 
-   Chúng ta khai báo lệnh CLI tại mục `[project.scripts]`:
-   ```toml
-   [project.scripts]
-   tinigit = "tinigit.cli:main"
-   ```
-   Cú pháp này có nghĩa là: 
-   - `tinigit` (bên trái dấu `=`): Tên của lệnh (executable) sẽ được tạo ra trên hệ thống.
-   - `"tinigit.cli:main"` (bên phải): Khi gõ lệnh trên, Python sẽ tìm module `tinigit.cli` và thực thi hàm `main()`.
+```
+$ tinigit -h
+usage: tinigit [-h] {init} ...
 
-2. **Cách thử nghiệm thay đổi tên lệnh**:
-   Để hiểu rõ hơn, bạn có thể thử tự đổi tên lệnh này thành một tên khác (ví dụ: `mygit`) và xem kết quả.
+tini-git: A tiny git implementation
 
-   **Bước 1:** Mở file `pyproject.toml` và sửa phần `[project.scripts]` thành:
-   ```toml
-   [project.scripts]
-   mygit = "tinigit.cli:main"
-   ```
-   **Bước 2:** Cài đặt lại package để hệ thống cập nhật lệnh mới (chạy lệnh này trong terminal, tại thư mục gốc của dự án):
-   ```bash
-   pip install -e .
-   ```
-   **Bước 3:** Chạy thử lệnh mới! Bây giờ lệnh `tinigit` cũ có thể đã bị thay thế, bạn hãy gõ:
-   ```bash
-   mygit --help
-   ```
-   Bạn sẽ thấy lệnh `mygit` hoạt động y hệt như `tinigit` trước đó vì nó trỏ đến cùng một hàm `main()`!
+positional arguments:
+  {init}
+    init      Initialize a new, empty repository.
 
-   *(Sau khi thử nghiệm xong, bạn nhớ đổi lại thành `tinigit = "tinigit.cli:main"` và chạy lại `pip install -e .` nhé).*
+options:
+  -h, --help  show this help message and exit
+```
 
-## Tài liệu chi tiết
+```bash
+# Initialize a new repository in the current directory
+tinigit init
 
-Vui lòng tham khảo thư mục `docs/` để biết thêm chi tiết về kế hoạch phát triển và hướng dẫn kiểm thử.
-- [Kế hoạch & Các giai đoạn phát triển](docs/plan.md)
-- [Hướng dẫn Testing](docs/testing.md)
+# Initialize at a specific path
+tinigit init path/to/project
+```
+
+---
+
+## How the CLI Works
+
+The `tinigit` command is registered via Python's **entry-points** mechanism in `pyproject.toml`:
+
+```toml
+[project.scripts]
+tinigit = "tinigit.cli:main"
+```
+
+`pip install -e .` reads this declaration and creates a `tinigit` executable that calls the `main()` function in `src/tinigit/cli.py`. This is the standard way to ship a Python CLI tool — no shell scripts needed.
+
+---
+
+## Project Structure
+
+```
+tini-git/
+├── src/tinigit/
+│   ├── __init__.py
+│   ├── cli.py            # Argument parsing & subcommand dispatch
+│   └── repository.py     # Repository class: init, find, path helpers
+├── tests/
+│   └── test_repository.py
+├── docs/
+│   ├── plan.md           # Development roadmap & phase checklists
+│   └── testing.md        # Testing guide
+└── pyproject.toml
+```
+
+---
+
+## Running Tests
+
+```bash
+pip install pytest
+
+# Run all tests
+pytest tests/
+
+# Verbose output
+pytest -v tests/
+```
+
+---
+
+## Documentation
+
+- [Development Roadmap & Checklists](docs/plan.md)
+- [Testing Guide](docs/testing.md)
+
+---
+
+## License
+
+[MIT](LICENSE)
