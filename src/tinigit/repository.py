@@ -1,5 +1,5 @@
 """Git repository management."""
-# src/tini_git/repository.py
+# src/tinigit/repository.py
 
 import os
 

@@ -3,14 +3,38 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
+# Distribution name — what `pip install <name>` and the PyPI page use.
+# Kept identical to the import package name (src/tinigit/) to avoid the
+# confusion of `pip install X` / `import Y`. See README.md "Naming" note.
 name = "tinigit"
 version = "0.1.0"
-description = "A tiny git implementation from scratch"
-authors = [
-    {name = "Your Name", email = "your.email@example.com"},
-]
-dependencies = []
+description = "A tiny, educational git implementation built from scratch in Python"
+readme = "README.md"
 requires-python = ">=3.8"
+license = { text = "MIT" }
 
+# TODO: fill in with real name/email before publishing to PyPI.
+authors = [
+    { name = "Your Name", email = "your.email@example.com" },
+]
+
+dependencies = []
+
+# Shown as filters/badges on the PyPI project page.
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Intended Audience :: Developers",
+    "Topic :: Software Development :: Version Control",
+]
+
+[project.urls]
+Homepage = "https://github.com/dtruong46me/tini-git"
+Repository = "https://github.com/dtruong46me/tini-git"
+
+# Registers the `tinigit` command. `pip install -e .` reads this and creates
+# a console-script executable that calls tinigit.cli:main() — see README.md
+# "How the CLI Works" for details.
 [project.scripts]
 tinigit = "tinigit.cli:main"

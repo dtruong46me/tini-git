@@ -1,21 +1,27 @@
-# tini-git — Testing Approach
+# Testing Approach
 
-This project uses two complementary ways to verify code at every phase:
+This project verifies code in two complementary, lightweight ways — no pytest
+required to move a phase forward:
 
-1. **Python scratch test** — a small `.py` file you run directly (`python scratch.py`) and read the printed output. No pytest, no assertions. Just call the function, print the result, look at it.
-2. **CLI scenario** — a sequence of shell commands that simulate real-world usage. You create a demo directory, run `tinigit` commands inside it, and verify the output visually.
+1. **Python scratch test** — a small `.py` file you run directly
+   (`python demo/scratch_x.py`) and read the printed output. No assertions,
+   no framework: call the function, print the result, look at it.
+2. **CLI scenario** — a sequence of shell commands that simulate real usage.
+   Create a throwaway repo, run `tinigit` commands inside it, and check the
+   output/files by eye.
 
-Use pytest only if you want to add regression guards after a feature is stable. It is never required to move to the next phase.
+Every phase in [plan.md](plan.md) is verified this way. Add a formal `pytest`
+regression test afterward, once a behavior is stable and you want it locked
+in — never as a prerequisite to continue.
 
 ---
 
-## Scratch test pattern
+## 1. Python scratch test
 
-Create a file anywhere (e.g. `demo/scratch.py`) and run it with `python demo/scratch.py`.
+Put the file under `demo/` and import from `src/` without installing:
 
 ```python
-# demo/scratch.py  — throw-away experiment, run and read output
-
+# demo/scratch_repository.py — throwaway experiment, run and read the output
 import sys
 sys.path.insert(0, "src")   # so Python finds tinigit without pip install
 
@@ -28,23 +34,29 @@ print("HEAD    :", open(repo.gitdir_path("HEAD")).read())
 ```
 
 Run it:
+
+```bash
+python demo/scratch_repository.py
 ```
-python demo/scratch.py
-```
 
-If the output looks right → move on. If it throws or prints garbage → debug there.
+Output looks right → move on. It throws or prints garbage → debug there
+before writing any CLI code.
 
-> **Tip:** delete and recreate `demo/test_repo` between runs so `init` doesn't fail with "already exists".
+> Delete and recreate the target repo dir between runs, otherwise `init` will
+> fail with "already exists".
 
----
+Naming convention: one scratch file per phase, matching the phase's main
+module — `scratch_repository.py`, `scratch_objects.py`, `scratch_tree.py`,
+etc. These are throwaway; never import them from the `tinigit` package.
 
-## CLI scenario pattern
+## 2. CLI scenario
 
-Each phase that adds a command gets a concrete terminal scenario. The format is:
+Each phase that adds a command gets a short terminal walkthrough: setup,
+action, expected checkpoint.
 
-```
+```powershell
 # setup
-mkdir demo\my_test && cd demo\my_test
+mkdir demo\my_test; cd demo\my_test
 
 # action
 tinigit init
@@ -53,29 +65,19 @@ tinigit init
 Initialized empty tini-git repository in ...\my_test\.tinigit
 ```
 
-Run each line one by one in your terminal. If the checkpoint matches → the command works.
+Run it line by line. Checkpoint matches → the command works. For commands
+with a real-Git equivalent (e.g. `hash-object`), cross-check against `git`
+directly — the two SHAs must be identical, since both follow the same
+content-addressable format (see [architecture.md](architecture.md)).
 
----
+## 3. Formal pytest (optional, for regression)
 
-## Where to put scratch files
-
-Put all scratch/experiment files in `demo/`. They are for you only — never import them from the main package.
-
-```
-demo/
-├── scratch_repository.py    # Phase 1 experiments
-├── scratch_objects.py       # Phase 2 experiments
-└── ...
-```
-
----
-
-## Formal pytest (optional, for regression)
-
-If you want to lock in a behaviour so it can't silently break later, add it to `tests/`. The existing tests in `tests/test_repository.py` cover the core `init` / `find` happy paths.
+`tests/test_repository.py` covers the `init` / `find` happy paths this way:
 
 ```bash
+pip install pytest
 pytest -v tests/
 ```
 
-Pytest tests use `tmp_path` (auto-cleaned temp directory per test) so they never touch your real files.
+Tests use `tmp_path` (an auto-cleaned per-test temp directory) so they never
+touch real files outside the test run.

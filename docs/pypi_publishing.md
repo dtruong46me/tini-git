@@ -1,79 +1,95 @@
-# Hướng dẫn Đưa Package Lên PyPI
+# Publishing to PyPI
 
-Hiện tại, dự án `tinigit` của bạn **chưa** có mặt trên PyPI (Python Package Index). Cấu hình `pyproject.toml` hiện tại chỉ giúp bạn có thể dùng `pip` để cài đặt **từ mã nguồn trên máy tính của bạn** (local) bằng lệnh `pip install -e .`. 
+`tinigit` is **not yet published** on PyPI. Right now, `pyproject.toml` only
+lets people install it *from source on their own machine* via
+`pip install -e .`. To let anyone run `pip install tinigit`, the package has
+to be built and uploaded. This is a one-time setup + a repeatable release
+process.
 
-Để bất kỳ ai trên thế giới cũng có thể mở terminal lên và gõ `pip install tinigit` để tải về, bạn cần phải "publish" (phát hành) mã nguồn này lên hệ thống của PyPI.
+## 1. Package metadata
 
-Dưới đây là các bước cần thiết để đưa package của bạn lên PyPI trong tương lai.
-
-## Bước 1: Hoàn thiện `pyproject.toml` và `README.md`
-
-Trước khi đưa lên mạng, bạn cần đảm bảo thông tin mô tả dự án đã đầy đủ. Những thông tin này sẽ hiển thị trên trang chủ của PyPI.
-Trong `pyproject.toml`, bạn có thể thêm các thông tin như URL của Github repo, classifier (phân loại), file mô tả chi tiết:
+`pyproject.toml` already declares `readme`, `classifiers`, and
+`[project.urls]` for the PyPI project page. The one thing still left as a
+placeholder is the real author name/email:
 
 ```toml
 [project]
-# ... các thông tin cũ ...
-readme = "README.md"
-classifiers = [
-    "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: MIT License",
-    "Operating System :: OS Independent",
+authors = [
+    { name = "Your Name", email = "your.email@example.com" },  # TODO
 ]
-
-[project.urls]
-Homepage = "https://github.com/dtruong46me/tini-git"
 ```
 
-## Bước 2: Tạo tài khoản PyPI
+Fill that in before the first real release — PyPI shows it on the project
+page and it can't be changed after a version is uploaded.
 
-Bạn cần tạo tài khoản tại 2 trang web:
-1. **TestPyPI** (https://test.pypi.org/): Dùng để upload nháp, kiểm tra xem package trông như thế nào, tải thử xem có lỗi không trước khi đưa lên thật.
-2. **PyPI chính thức** (https://pypi.org/): Nơi phát hành chính thức.
+## 2. Create accounts
 
-Bạn cũng cần vào phần Account Settings của PyPI để tạo một **API Token** (dùng làm mật khẩu để upload).
+You need an account on both:
 
-## Bước 3: Cài đặt công cụ Build và Upload
+- **TestPyPI** (https://test.pypi.org/) — for dry runs, to check the
+  rendered page and confirm the install works before it's public.
+- **PyPI** (https://pypi.org/) — the real thing.
 
-Bạn cần 2 công cụ chính là `build` (để đóng gói mã nguồn) và `twine` (để đẩy gói đó lên PyPI). Cài đặt chúng qua pip:
+In each account's *Account Settings*, generate an **API token** — this is
+used as the upload password, not your account password.
+
+## 3. Install build tooling
 
 ```bash
 pip install --upgrade build twine
 ```
 
-## Bước 4: Đóng gói (Build) Package
+- `build` — packages the source into distributable archives.
+- `twine` — uploads those archives to PyPI/TestPyPI.
 
-Tại thư mục gốc của dự án (nơi chứa `pyproject.toml`), chạy lệnh sau:
+## 4. Build
+
+From the project root (where `pyproject.toml` lives):
 
 ```bash
 python -m build
 ```
 
-Lệnh này sẽ tạo ra một thư mục mới tên là `dist/`. Trong đó chứa 2 file:
-- File `.tar.gz` (Source Distribution - mã nguồn thô).
-- File `.whl` (Wheel - gói đã được biên dịch sẵn, cài đặt nhanh hơn).
+This creates `dist/` with two files:
 
-## Bước 5: Upload lên TestPyPI (Thử nghiệm)
+- `*.tar.gz` — source distribution (sdist)
+- `*.whl` — built wheel (what `pip` prefers, installs faster)
 
-Upload thử lên môi trường Test bằng lệnh:
+## 5. Upload to TestPyPI first
 
 ```bash
 python -m twine upload --repository testpypi dist/*
 ```
-Khi được hỏi username, hãy nhập `__token__`. Password chính là mã API Token bạn đã tạo ở Bước 2.
-Nếu thành công, bạn có thể thử cài đặt package từ TestPyPI bằng lệnh:
-`pip install --index-url https://test.pypi.org/simple/ tinigit`
 
-## Bước 6: Phát hành chính thức lên PyPI
+When prompted:
+- username: `__token__`
+- password: the TestPyPI API token from step 2
 
-Nếu bản test cài đặt tốt và hoạt động như ý, bạn có thể đẩy thẳng lên PyPI thật:
+Verify the install works from a clean environment:
+
+```bash
+pip install --index-url https://test.pypi.org/simple/ tinigit
+```
+
+## 6. Publish to PyPI
+
+Once the TestPyPI install checks out:
 
 ```bash
 python -m twine upload dist/*
 ```
 
-Chúc mừng! Từ lúc này trở đi, bất kỳ ai cũng có thể mở terminal và gõ:
+From that point on, anyone can run:
+
 ```bash
 pip install tinigit
 ```
-để sử dụng công cụ của bạn.
+
+## 7. Releasing a new version later
+
+PyPI rejects re-uploading the same version number. For every release after
+the first:
+
+1. Bump `version` in `pyproject.toml` (`pyproject.toml` → `[project] version`).
+2. Delete the old `dist/` and rebuild: `python -m build`.
+3. Repeat steps 5–6.
