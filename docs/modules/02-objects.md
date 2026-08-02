@@ -37,26 +37,26 @@ ghi/đọc — chúng không tự làm việc với `zlib` hay SHA-1.
 ### 3.1. Ba hàm và luồng dữ liệu
 
 ```
-                bytes thô                     bytes thô + đã biết type
-                (nội dung file/tree/commit)
+                  bytes thô          // bytes thô + đã biết type
+        (nội dung file/tree/commit)
                      │
                      ▼
-  ┌─────────────────────────────┐
-  │        hash_object()         │   chỉ tính SHA, KHÔNG đụng tới đĩa
-  │  data, obj_type -> sha       │
-  └───────────────┬───────────────┘
+  ┌────────────────────────────────┐
+  │            hash_object         │ // chỉ tính SHA, KHÔNG đụng tới đĩa
+  │       data, obj_type -> sh     │
+  └────────────────────────────────┘
                      │ sha dùng làm tên file khi ghi
                      ▼
-  ┌─────────────────────────────┐
-  │        write_object()        │   ghi xuống .tinigit/objects/
-  │  repo, data, obj_type -> sha │
-  └───────────────┬───────────────┘
-                     │
-                     ▼             đĩa: .tinigit/objects/<sha[:2]>/<sha[2:]>
-  ┌─────────────────────────────┐
-  │        read_object()         │   đọc ngược lại từ đĩa
-  │  repo, sha -> (obj_type, data)│
-  └───────────────────────────────┘
+  ┌────────────────────────────────┐
+  │           write_object()       │ // ghi xuống .tinigit/objects/
+  │   repo, data, obj_type -> sha  │
+  └──────────────────┬─────────────┘
+                     │ đĩa: .tinigit/objects/<sha[:2]>/<sha[2:]>
+                     ▼ 
+  ┌────────────────────────────────┐
+  │           read_object()        │ // đọc ngược lại từ đĩa
+  │  repo, sha -> (obj_type, data) │
+  └────────────────────────────────┘
 ```
 
 `hash_object` tách riêng khỏi `write_object` vì tính hash **không nhất
@@ -69,8 +69,8 @@ thật, không cần dựng cả một repo.
 
 ```
 encode(data, obj_type):
-    header = f"{obj_type} {len(data)}\0"     # ví dụ: "blob 14\0"
-    return header + data                      # KHÔNG nén — dùng để hash
+    header = f"{obj_type} {len(data)}\0"       # ví dụ: "blob 14\0"
+    return header + data                       # KHÔNG nén — dùng để hash
 
 sha = SHA1( encode(data, obj_type) )           # hash trên bản CHƯA nén
 

@@ -1,10 +1,29 @@
 """Content-addressable object store: hashing, writing, and reading objects."""
 # src/tinigit/objects.py
 
-from typing import Literal
+import hashlib
+import os
+import zlib
+from typing import Literal, cast
 from tinigit.repository import Repository
 
 ObjectType = Literal["blob", "tree", "commit"]
+
+
+def _encode(data: bytes, obj_type: ObjectType) -> bytes:
+    """
+    Prepend the Git-style header to `data`. This header+data byte string is
+    what gets hashed (see `hash_object`) and, compressed, what gets stored
+    on disk (see `write_object`) — never `data` alone.
+
+    Args:
+        data (bytes): The raw, uncompressed content of the object.
+        obj_type (ObjectType): One of "blob", "tree", "commit".
+    Returns:
+        bytes: `f"{obj_type} {len(data)}\\0"` followed by `data`.
+    """
+    header = f"{obj_type} {len(data)}\0".encode()
+    return header + data
 
 
 def hash_object(data: bytes, obj_type: ObjectType) -> str:
@@ -20,7 +39,7 @@ def hash_object(data: bytes, obj_type: ObjectType) -> str:
     Returns:
         str: The 40-character hex SHA-1 digest.
     """
-    raise NotImplementedError
+    return hashlib.sha1(_encode(data, obj_type)).hexdigest()
 
 
 def write_object(repo: Repository, data: bytes, obj_type: ObjectType) -> str:
@@ -35,7 +54,15 @@ def write_object(repo: Repository, data: bytes, obj_type: ObjectType) -> str:
     Returns:
         str: The 40-character hex SHA-1 digest of the written object.
     """
-    raise NotImplementedError
+    sha = hash_object(data, obj_type)
+    path = repo.gitdir_path("objects", sha[:2], sha[2:])
+
+    if not os.path.exists(path):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as f:
+            f.write(zlib.compress(_encode(data, obj_type)))
+
+    return sha
 
 
 def read_object(repo: Repository, sha: str) -> tuple[ObjectType, bytes]:
@@ -52,4 +79,15 @@ def read_object(repo: Repository, sha: str) -> tuple[ObjectType, bytes]:
     Raises:
         Exception: If no object with this `sha` exists in `repo`.
     """
-    raise NotImplementedError
+    path = repo.gitdir_path("objects", sha[:2], sha[2:])
+
+    if not os.path.exists(path):
+        raise Exception(f"Object {sha} not found in {repo.gitdir}")
+
+    with open(path, "rb") as f:
+        raw = zlib.decompress(f.read())
+
+    header, data = raw.split(b"\0", 1)
+    obj_type, _size = header.decode().split(" ", 1)
+
+    return cast(ObjectType, obj_type), data
