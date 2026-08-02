@@ -38,8 +38,12 @@ Mỗi file trong thư mục này luôn đi theo đúng 6 phần, theo đúng th�
    trong 1–2 câu.
 2. **Tại sao cần module này** — vấn đề gì tồn tại nếu thiếu module này; nó
    giải quyết vấn đề gì trong bức tranh lớn hơn (tham chiếu ARCHITECTURE.md).
-3. **Giải thích chi tiết** — đi qua từng class/hàm; với mỗi quyết định thiết
-   kế đều trả lời "tại sao lại làm như vậy, tại sao không làm cách khác".
+3. **Giải thích chi tiết** — đi qua từng class/hàm bằng sơ đồ, pseudo-code,
+   hoặc bảng liệt kê (tên hàm/thuộc tính, tham số, mục đích); với mỗi quyết
+   định thiết kế đều trả lời "tại sao lại làm như vậy, tại sao không làm
+   cách khác". Không chép lại nguyên văn code thật hay tường thuật "đã code
+   gì" — code có sẵn trong `src/` để tự đọc, tài liệu ở đây chỉ để giảng và
+   dựng bức tranh tổng thể.
 4. **Các quyết định thiết kế đáng chú ý** — liệt kê riêng những trade-off
    hoặc quy ước không hiển nhiên, đáng nhớ khi viết các module sau.
 5. **Liên hệ với phần tiếp theo** — module này sẽ được các module/phase sau
@@ -52,3 +56,4 @@ Mỗi file trong thư mục này luôn đi theo đúng 6 phần, theo đúng th�
 | Số | Tài liệu | Module mã nguồn | Phase (PLAN.md) |
 |---|---|---|---|
 | 01 | [01-repository.md](01-repository.md) | `src/tinigit/repository.py` | Phase 1 — Filesystem, CLI & Repository |
+| 02 | [02-objects.md](02-objects.md) | `src/tinigit/objects.py` | Phase 2 — Hash-Object & Blob |
