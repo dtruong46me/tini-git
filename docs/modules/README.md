@@ -57,3 +57,4 @@ Mỗi file trong thư mục này luôn đi theo đúng 6 phần, theo đúng th�
 |---|---|---|---|
 | 01 | [01-repository.md](01-repository.md) | `src/tinigit/repository.py` | Phase 1 — Filesystem, CLI & Repository |
 | 02 | [02-objects.md](02-objects.md) | `src/tinigit/objects.py` | Phase 2 — Hash-Object & Blob |
+| 03 | [03-tree.md](03-tree.md) | `src/tinigit/tree.py` | Phase 3 — Tree |

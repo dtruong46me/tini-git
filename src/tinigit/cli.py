@@ -3,6 +3,7 @@ import sys
 import os
 from tinigit.repository import Repository
 from tinigit import objects
+from tinigit import tree
 
 def main():
     parser = argparse.ArgumentParser(description="tini-git: A tiny git implementation")
@@ -19,6 +20,13 @@ def main():
     # cat-file command
     cat_file_parser = subparsers.add_parser("cat-file", help="Print the decoded content of an object.")
     cat_file_parser.add_argument("-p", dest="sha", required=True, metavar="sha", help="SHA of the object to print.")
+
+    # write-tree command
+    subparsers.add_parser("write-tree", help="Snapshot the working directory as a tree and print its SHA.")
+
+    # ls-tree command
+    ls_tree_parser = subparsers.add_parser("ls-tree", help="List the entries of a tree object.")
+    ls_tree_parser.add_argument("sha", help="SHA of the tree object to list.")
 
     args = parser.parse_args()
 
@@ -47,6 +55,26 @@ def main():
             repo = Repository.find(".")
             _, content = objects.read_object(repo, args.sha)
             sys.stdout.buffer.write(content)
+        except Exception as e:
+            print(f"Error: {e}", file=sys.stderr)
+            sys.exit(1)
+
+    elif args.command == "write-tree":
+        try:
+            repo = Repository.find(".")
+            sha = tree.write_tree(repo, repo.worktree)
+            print(sha)
+        except Exception as e:
+            print(f"Error: {e}", file=sys.stderr)
+            sys.exit(1)
+
+    elif args.command == "ls-tree":
+        try:
+            repo = Repository.find(".")
+            entries = tree.read_tree(repo, args.sha)
+            for mode, name, entry_sha in entries:
+                obj_type = "tree" if mode == tree.TREE_MODE else "blob"
+                print(f"{mode} {obj_type} {entry_sha}\t{name}")
         except Exception as e:
             print(f"Error: {e}", file=sys.stderr)
             sys.exit(1)
