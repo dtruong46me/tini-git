@@ -142,6 +142,7 @@ pytest -v tests/
 - [Architecture — the object model](docs/ARCHITECTURE.md) — blob, tree, commit, refs, HEAD, and how every command builds on them
 - [Spec](docs/SPEC.md) — exact on-disk formats and CLI argument specs
 - [Development Roadmap](docs/PLAN.md) — phase-by-phase checklist, status & how to verify each phase
+- [Modules](docs/modules/) — Vietnamese, per-module deep dives explaining each source file's design decisions
 - [Publishing to PyPI](docs/PUBLISHING.md) — release process
 
 ---

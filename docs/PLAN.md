@@ -4,7 +4,9 @@
 one piece of the [object model](ARCHITECTURE.md) (blob, tree, commit, refs,
 HEAD) and the CLI command(s) that use it. For the "why" behind the project
 and what's explicitly out of scope, see [PRD.md](PRD.md); for exact formats
-and CLI argument specs, see [SPEC.md](SPEC.md).
+and CLI argument specs, see [SPEC.md](SPEC.md). Once a phase is done, its
+source module gets a deep-dive write-up (in Vietnamese) under
+[modules/](modules/).
 
 ## How to verify a phase
 
