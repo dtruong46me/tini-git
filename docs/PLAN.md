@@ -1,29 +1,47 @@
 # tini-git — Development Roadmap
 
 `tinigit` is built one Git concept at a time. Each phase below adds exactly
-one piece of the [object model](architecture.md) (blob, tree, commit, refs,
-HEAD) and the CLI command(s) that use it.
+one piece of the [object model](ARCHITECTURE.md) (blob, tree, commit, refs,
+HEAD) and the CLI command(s) that use it. For the "why" behind the project
+and what's explicitly out of scope, see [PRD.md](PRD.md); for exact formats
+and CLI argument specs, see [SPEC.md](SPEC.md).
 
-For *how* to verify a phase (scratch script + CLI scenario), see
-[testing.md](testing.md) — that pattern applies to every phase, so it isn't
-repeated here.
+## How to verify a phase
+
+No test framework is required to move a phase forward — two lightweight
+checks, applied to every phase:
+
+1. **Scratch script** — a throwaway `.py` file under `demo/` (e.g.
+   `demo/scratch_objects.py`) that imports from `src/` without installing,
+   calls the new function(s), and prints the result. Run it with
+   `python demo/scratch_x.py` and read the output; no assertions needed.
+2. **CLI scenario** — a short terminal walkthrough: create a throwaway repo,
+   run the new `tinigit` command(s) inside it, check the output/files by eye.
+   For commands with a real-Git equivalent (`hash-object`, ...), cross-check
+   against `git` directly — the two outputs must match.
+
+Add a formal `pytest` regression test afterward, once a behavior is stable
+and worth locking in (see `tests/test_repository.py` for the existing
+pattern) — never as a prerequisite to continue to the next phase.
+
+## Status
 
 | # | Phase | Adds | Status |
 |---|-------|------|--------|
-| 1 | Filesystem, CLI & Repository | `.tinigit/` layout, `Repository.init` / `.find` | ✅ Done (cleanup below) |
-| 2 | Hash-Object & Blob | Content-addressable object store | 🔲 Not started |
-| 3 | Tree | Directory snapshots | 🔲 Not started |
-| 4 | Commit | History, `tinigit commit` | 🔲 Not started |
-| 5 | HEAD | Symbolic ref, detached HEAD, `tinigit status` | 🔲 Not started |
-| 6 | Branch | `tinigit branch` (list/create/delete) | 🔲 Not started |
-| 7 | Checkout | `tinigit checkout` | 🔲 Not started |
-| 8 | Log | `tinigit log` | 🔲 Not started |
-| 9 | Diff | `tinigit diff` | 🔲 Not started |
-| 10 | Merge | Three-way merge, conflict markers | 🔲 Not started |
-| 11 | Remote | `tinigit push` / `pull` (local remotes) | 🔲 Not started |
-| 12 | Garbage Collection | `tinigit gc` — prune unreachable objects | 🔲 Not started |
-| 13 | Packfile | `.pack` / `.idx` storage | 🔲 Not started |
-| 14 | Performance | Benchmarks, caching | 🔲 Not started |
+| 1 | Filesystem, CLI & Repository | `.tinigit/` layout, `Repository.init` / `.find` | Done (cleanup below) |
+| 2 | Hash-Object & Blob | Content-addressable object store | Not started |
+| 3 | Tree | Directory snapshots | Not started |
+| 4 | Commit | History, `tinigit commit` | Not started |
+| 5 | HEAD | Symbolic ref, detached HEAD, `tinigit status` | Not started |
+| 6 | Branch | `tinigit branch` (list/create/delete) | Not started |
+| 7 | Checkout | `tinigit checkout` | Not started |
+| 8 | Log | `tinigit log` | Not started |
+| 9 | Diff | `tinigit diff` | Not started |
+| 10 | Merge | Three-way merge, conflict markers | Not started |
+| 11 | Remote | `tinigit push` / `pull` (local remotes) | Not started |
+| 12 | Garbage Collection | `tinigit gc` — prune unreachable objects | Not started |
+| 13 | Packfile | `.pack` / `.idx` storage | Not started |
+| 14 | Performance | Benchmarks, caching | Not started |
 
 ---
 
@@ -46,7 +64,7 @@ into a CLI entry-point.
 
 **Objective:** Store any byte sequence as a blob under `.tinigit/objects/`,
 addressed by the SHA-1 of a Git-style header + content. See
-[architecture.md §1](architecture.md#1-content-addressable-storage-blobs).
+[ARCHITECTURE.md §1](ARCHITECTURE.md#1-content-addressable-storage-blobs).
 
 - [ ] `objects.hash_object(data, obj_type) -> sha` — header is
       `f"{obj_type} {len(data)}\0"` + `data`, hashed as one blob
@@ -59,7 +77,7 @@ addressed by the SHA-1 of a Git-style header + content. See
 ## Phase 3 — Tree
 
 **Objective:** Represent a directory as an ordered list of `(mode, name, sha)`
-entries pointing to blobs/subtrees. See [architecture.md §2](architecture.md#2-tree--a-directory-snapshot).
+entries pointing to blobs/subtrees. See [ARCHITECTURE.md §2](ARCHITECTURE.md#2-tree--a-directory-snapshot).
 
 - [ ] `tree.write_tree(repo, path) -> sha` — recursive
 - [ ] `tree.read_tree(repo, sha) -> list[(mode, name, sha)]`
@@ -69,7 +87,7 @@ entries pointing to blobs/subtrees. See [architecture.md §2](architecture.md#2-
 ## Phase 4 — Commit
 
 **Objective:** Link a tree to author/message/parent metadata. See
-[architecture.md §3](architecture.md#3-commit--a-snapshot-with-history).
+[ARCHITECTURE.md §3](ARCHITECTURE.md#3-commit--a-snapshot-with-history).
 
 - [ ] `commit.write_commit(repo, tree_sha, parent_sha, author, message) -> sha`
 - [ ] `commit.read_commit(repo, sha) -> dict`
@@ -78,7 +96,7 @@ entries pointing to blobs/subtrees. See [architecture.md §2](architecture.md#2-
 ## Phase 5 — HEAD
 
 **Objective:** Manage `HEAD` as a symbolic ref, including detached HEAD. See
-[architecture.md §4](architecture.md#4-refs-and-head--named-pointers).
+[ARCHITECTURE.md §4](ARCHITECTURE.md#4-refs-and-head--named-pointers).
 
 - [ ] `head.read_head(repo) -> ("ref", "refs/heads/master") | ("sha", "<sha>")`
 - [ ] `head.write_head(repo, target)`

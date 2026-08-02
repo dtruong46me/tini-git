@@ -7,8 +7,9 @@ principles.
 
 > **This is a learning project.** Each phase introduces one real Git concept,
 > implemented just enough to understand how it truly works under the hood.
-> See [docs/architecture.md](docs/architecture.md) for the core model and
-> [docs/plan.md](docs/plan.md) for the phase-by-phase roadmap.
+> See [docs/PRD.md](docs/PRD.md) for scope and goals,
+> [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the core model, and
+> [docs/PLAN.md](docs/PLAN.md) for the phase-by-phase roadmap.
 
 ### Naming: `tini-git` vs `tinigit`
 
@@ -70,7 +71,7 @@ tinigit init
 tinigit init path/to/project
 ```
 
-**Coming up next** (see [docs/plan.md](docs/plan.md) for the full roadmap and
+**Coming up next** (see [docs/PLAN.md](docs/PLAN.md) for the full roadmap and
 status of each):
 
 | Command | Purpose |
@@ -106,22 +107,23 @@ standard way to ship a Python CLI tool — no shell scripts needed.
 tini-git/
 ├── src/tinigit/     # Package source — one module per core Git concept
 │                     #   (repository.py today; objects.py, tree.py, commit.py,
-│                     #    refs.py, ... as the roadmap in docs/plan.md progresses)
+│                     #    refs.py, ... as the roadmap in docs/PLAN.md progresses)
 ├── tests/           # pytest regression tests
-├── demo/            # throwaway scratch scripts, one per phase (see docs/testing.md)
-├── docs/            # architecture, roadmap, testing & publishing guides
+├── demo/            # throwaway scratch scripts, one per phase (see docs/PLAN.md)
+├── docs/            # PRD, architecture, roadmap & publishing guides
 └── pyproject.toml   # package metadata & the `tinigit` CLI entry point
 ```
 
 This is a snapshot of the layout, not an exhaustive file list — it will grow
-as new phases add modules. See [docs/architecture.md](docs/architecture.md)
+as new phases add modules. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 for how the pieces relate to each other conceptually.
 
 ---
 
 ## Running Tests
 
-Two layers — see [docs/testing.md](docs/testing.md) for the full pattern:
+Two layers — see [docs/PLAN.md § How to verify a phase](docs/PLAN.md#how-to-verify-a-phase)
+for the full pattern:
 
 ```bash
 # Scratch scripts (no framework, just run and read the output)
@@ -136,10 +138,11 @@ pytest -v tests/
 
 ## Documentation
 
-- [Architecture — the object model](docs/architecture.md) — blob, tree, commit, refs, HEAD, and how every command builds on them
-- [Development Roadmap](docs/plan.md) — phase-by-phase checklist & status
-- [Testing Guide](docs/testing.md) — scratch-test & CLI-scenario pattern
-- [Publishing to PyPI](docs/pypi_publishing.md) — release process
+- [PRD — scope & goals](docs/PRD.md) — why this project exists, who it's for, what's explicitly out of scope
+- [Architecture — the object model](docs/ARCHITECTURE.md) — blob, tree, commit, refs, HEAD, and how every command builds on them
+- [Spec](docs/SPEC.md) — exact on-disk formats and CLI argument specs
+- [Development Roadmap](docs/PLAN.md) — phase-by-phase checklist, status & how to verify each phase
+- [Publishing to PyPI](docs/PUBLISHING.md) — release process
 
 ---
 

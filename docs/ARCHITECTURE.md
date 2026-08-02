@@ -2,10 +2,13 @@
 
 Everything `tinigit` (and real Git) does is a read or a write against four
 primitives: **blob**, **tree**, **commit**, and **refs/HEAD**. Every command in
-the [roadmap](plan.md) — `commit`, `branch`, `checkout`, `log`, `diff`,
+the [roadmap](PLAN.md) — `commit`, `branch`, `checkout`, `log`, `diff`,
 `merge`... — is just a different way of creating, walking, or repointing these
 same four things. There is no other hidden state. If you understand this
 page, you understand what the rest of the project is building toward.
+
+This page explains the model conceptually — *why* it works this way. For the
+exact byte-level formats and CLI argument specs, see [SPEC.md](SPEC.md).
 
 ---
 
@@ -111,4 +114,4 @@ reads a tree back onto disk. `git log` just walks `parent` links and prints.
 `git merge` reads two commit chains, finds a common ancestor, and writes a new
 commit with two parents. Nothing outside this model is needed.
 
-See [plan.md](plan.md) for the phase-by-phase order these pieces get built in.
+See [PLAN.md](PLAN.md) for the phase-by-phase order these pieces get built in.
