@@ -107,37 +107,37 @@ hoặc trỏ lại vào ba viên gạch đó.
 
 ### Phần I — Kho object
 
-| Chương | Nội dung | Bạn sẽ viết | Trạng thái |
+| Chương | Nội dung | Bạn sẽ viết | Thời lượng |
 |---|---|---|---|
-| [Ch. 2](02-repository.md) | Repository — `.tinigit/`, `init`, `find` | `repository.py` | Xong |
-| [Ch. 3](03-blob-va-kho-object.md) | Blob & kho content-addressable | `objects.py` | Xong |
-| [Ch. 4](04-tree.md) | Tree — ảnh chụp thư mục | `tree.py` | Chưa làm |
-| [Ch. 5](05-commit.md) | Commit — lịch sử | `commit.py` | Chưa làm |
+| [Ch. 2](02-repository.md) | Repository — `.tinigit/`, `init`, `find` | `repository.py` | ~2 giờ |
+| [Ch. 3](03-blob-va-kho-object.md) | Blob & kho content-addressable | `objects.py` | ~3 giờ |
+| [Ch. 4](04-tree.md) | Tree — ảnh chụp thư mục | `tree.py` | ~3 giờ |
+| [Ch. 5](05-commit.md) | Commit — lịch sử | `commit.py` | ~2.5 giờ |
 
 ### Phần II — Con trỏ
 
-| Chương | Nội dung | Bạn sẽ viết | Trạng thái |
+| Chương | Nội dung | Bạn sẽ viết | Thời lượng |
 |---|---|---|---|
-| [Ch. 6](06-head-va-refs.md) | HEAD & refs, `tinigit status` | `refs.py` | Chưa làm |
-| [Ch. 7](07-branch.md) | Branch — tạo/liệt kê/xoá | `branch.py` | Chưa làm |
-| [Ch. 8](08-checkout.md) | Checkout — khôi phục working directory | `checkout.py` | Chưa làm |
+| [Ch. 6](06-head-va-refs.md) | HEAD & refs, `tinigit status` | `refs.py` | ~2 giờ |
+| [Ch. 7](07-branch.md) | Branch — tạo/liệt kê/xoá | `branch.py` | ~1.5 giờ |
+| [Ch. 8](08-checkout.md) | Checkout — khôi phục working directory | `checkout.py` | ~2.5 giờ |
 
 ### Phần III — Đọc lịch sử
 
-| Chương | Nội dung | Bạn sẽ viết | Trạng thái |
+| Chương | Nội dung | Bạn sẽ viết | Thời lượng |
 |---|---|---|---|
-| [Ch. 9](09-log.md) | Log — đi ngược chuỗi parent | `log.py` | Chưa làm |
-| [Ch. 10](10-diff.md) | Diff — so hai tree | `diff.py` | Chưa làm |
-| [Ch. 11](11-merge.md) | Merge — merge base & ba chiều | `merge.py` | Chưa làm |
+| [Ch. 9](09-log.md) | Log — đi ngược chuỗi parent | `log.py` | ~1.5 giờ |
+| [Ch. 10](10-diff.md) | Diff — so hai tree | `diff.py` | ~2.5 giờ |
+| [Ch. 11](11-merge.md) | Merge — merge base & ba chiều | `merge.py` | ~4 giờ |
 
 ### Phần IV — Mở rộng
 
-| Chương | Nội dung | Bạn sẽ viết | Trạng thái |
+| Chương | Nội dung | Bạn sẽ viết | Thời lượng |
 |---|---|---|---|
-| [Ch. 12](12-remote.md) | Remote — push/pull cục bộ | `remote.py` | Chưa làm |
-| [Ch. 13](13-gc.md) | Garbage collection | `gc.py` | Chưa làm |
-| [Ch. 14](14-packfile.md) | Packfile — `.pack` / `.idx` | `packfile.py` | Chưa làm |
-| [Ch. 15](15-hieu-nang.md) | Hiệu năng — profiling & cache | `benchmarks/` | Chưa làm |
+| [Ch. 12](12-remote.md) | Remote — push/pull cục bộ | `remote.py` | ~2.5 giờ |
+| [Ch. 13](13-gc.md) | Garbage collection | `gc.py` | ~1.5 giờ |
+| [Ch. 14](14-packfile.md) | Packfile — `.pack` / `.idx` | `packfile.py` | ~4 giờ |
+| [Ch. 15](15-hieu-nang.md) | Hiệu năng — profiling & cache | `benchmarks/` | ~2.5 giờ |
 
 ### Phụ lục
 

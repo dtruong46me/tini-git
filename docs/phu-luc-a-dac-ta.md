@@ -3,13 +3,13 @@
 > Trang tra cứu. Các chương giải thích *vì sao*; trang này định nghĩa
 > *chính xác là gì*. Mở ra khi đang cài đặt và cần con số cụ thể.
 >
-> Mỗi mục ghi rõ **Đã có** hay **Chương N** (chưa làm).
+> Mỗi mục ghi rõ chương đã xây dựng nó, để quay lại đọc phần giải thích.
 
 ---
 
 ## A.1. Cấu trúc thư mục
 
-**Đã có** — [Chương 2](02-repository.md).
+**[Chương 2](02-repository.md).**
 
 ```
 <worktree>/.tinigit/
@@ -34,7 +34,7 @@ Các đường dẫn thêm về sau: `.tinigit/MERGE_HEAD` ([Chương 11](11-mer
 
 ## A.2. Định dạng object (blob / tree / commit)
 
-**Đã có** — [Chương 3](03-blob-va-kho-object.md).
+**[Chương 3](03-blob-va-kho-object.md).**
 
 Cả ba loại dùng chung một cách mã hoá:
 
@@ -138,11 +138,11 @@ tên trần (`master`) chỉ tồn tại ở tầng CLI.
 
 Mã thoát: `0` khi thành công, `1` khi lỗi (thông báo ra **stderr**).
 
-| Lệnh | Đối số | Trạng thái | Hành vi |
+| Lệnh | Đối số | Chương | Hành vi |
 |---|---|---|---|
-| `tinigit init [path]` | `path` tuỳ chọn, mặc định `.` | Đã có | Tạo `.tinigit/`; lỗi nếu đã tồn tại |
-| `tinigit hash-object <file>` | bắt buộc | Đã có | Ghi nội dung `file` thành blob, in SHA |
-| `tinigit cat-file -p <sha>` | bắt buộc | Đã có | In nội dung đã giải mã của object |
+| `tinigit init [path]` | `path` tuỳ chọn, mặc định `.` | [Ch.2](02-repository.md) | Tạo `.tinigit/`; lỗi nếu đã tồn tại |
+| `tinigit hash-object <file>` | bắt buộc | [Ch.3](03-blob-va-kho-object.md) | Ghi nội dung `file` thành blob, in SHA |
+| `tinigit cat-file -p <sha>` | bắt buộc | [Ch.3](03-blob-va-kho-object.md) | In nội dung đã giải mã của object |
 | `tinigit status` | không | [Ch.6](06-head-va-refs.md) | `On branch <tên>` / `No commits yet` / `HEAD detached at <sha>` |
 | `tinigit write-tree` | không | [Ch.4](04-tree.md) | Chụp thư mục làm việc thành tree, in SHA |
 | `tinigit ls-tree [-r] <sha>` | `sha` bắt buộc | [Ch.4](04-tree.md) | In `<mode> <type> <sha>\t<name>` mỗi mục |

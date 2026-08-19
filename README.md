@@ -1,135 +1,68 @@
 # tini-git
 
-A tiny, educational Git implementation built from scratch in Python. The goal
-of this project is to reconstruct the core internals of Git — its object
-model, data structures, and mechanics — phase by phase, from first
-principles.
+A tiny, educational Git implementation written from scratch in Python — no
+dependencies, no magic. The point is not to replace `git`, but to rebuild its
+core internals until every byte on disk makes sense.
 
-> **This is a learning project.** Each phase introduces one real Git concept,
-> implemented just enough to understand how it truly works under the hood.
-> See [docs/PRD.md](docs/PRD.md) for scope and goals,
-> [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the core model, and
-> [docs/PLAN.md](docs/PLAN.md) for the phase-by-phase roadmap.
+> The documentation in [docs/](docs/) is a **16-chapter course** (in
+> Vietnamese). Each chapter introduces one Git concept, implements it, and
+> cross-checks the result against real `git` byte for byte.
+> Start here: **[docs/MUC-LUC.md](docs/MUC-LUC.md)**.
 
-### Naming: `tini-git` vs `tinigit`
-
-The **repository/project** is named `tini-git` (hyphen). The **installed CLI
-command and Python package** are named `tinigit` (no hyphen) — Python module
-names can't contain hyphens, so `import tini-git` isn't valid. This mirrors
-common practice (e.g. `scikit-learn` → `import sklearn`). Everywhere below —
-commands, `pyproject.toml`, `src/tinigit/` — `tinigit` is intentional, not a
-typo.
+**Naming**: the project is `tini-git`, the package and CLI command are
+`tinigit` — Python module names can't contain hyphens (same idea as
+`scikit-learn` → `import sklearn`).
 
 ---
 
 ## Installation
 
-This project is packaged as a standard Python package via `pyproject.toml`.
-
-**Recommended: use a dedicated virtual environment, not your base environment.**
-
 ```bash
-# Create and activate an environment
-conda create -n myenv python=3.11
-conda activate myenv
+# Use a dedicated environment, not your base one
+conda create -n tinigit python=3.11 && conda activate tinigit
 
-# Install in editable (development) mode from the project root
+# Editable install from the project root
 pip install -e .
-
-# Verify
-pip show tinigit
 ```
 
-Once installed, the `tinigit` CLI command is available anywhere in your
-terminal.
+The `tinigit` command is then available anywhere in your terminal.
 
 ---
 
 ## Usage
 
-`tinigit -h` always reflects exactly what's implemented right now:
+`tinigit -h` always reflects exactly what is wired into the CLI:
 
 ```
 $ tinigit -h
-usage: tinigit [-h] {init} ...
+usage: tinigit [-h] {init,hash-object,cat-file} ...
 
 tini-git: A tiny git implementation
 
 positional arguments:
-  {init}
-    init      Initialize a new, empty repository.
+  {init,hash-object,cat-file}
+    init                Initialize a new, empty repository.
+    hash-object         Store a file's content as a blob and print its SHA.
+    cat-file            Print the decoded content of an object.
 
 options:
-  -h, --help  show this help message and exit
+  -h, --help            show this help message and exit
 ```
 
 ```bash
-# Initialize a new repository in the current directory
-tinigit init
-
-# Initialize at a specific path
-tinigit init path/to/project
+tinigit init                    # create .tinigit/ here
+tinigit hash-object hello.txt   # -> ce013625030ba8dba906f756967f9e9ca394464a
+tinigit cat-file -p ce013625    # print it back
 ```
 
-**Coming up next** (see [docs/PLAN.md](docs/PLAN.md) for the full roadmap and
-status of each):
-
-| Command | Purpose |
-|---|---|
-| `tinigit hash-object` / `cat-file` | Store & read blob objects |
-| `tinigit commit -m "..."` | Snapshot the working directory |
-| `tinigit status` / `log` | Inspect current state & history |
-| `tinigit branch` | Create / list / delete branches |
-| `tinigit checkout` / `checkout -b` | Switch branches, restore snapshots |
-| `tinigit diff` / `merge` | Compare and combine branches |
+That SHA is not an invention — `git hash-object hello.txt` prints the same
+thing. Matching real Git is the acceptance criterion throughout the course.
 
 ---
 
-## How the CLI Works
-
-The `tinigit` command is registered via Python's **entry-points** mechanism
-in `pyproject.toml`:
-
-```toml
-[project.scripts]
-tinigit = "tinigit.cli:main"
-```
-
-`pip install -e .` reads this declaration and creates a `tinigit` executable
-that calls the `main()` function in `src/tinigit/cli.py`. This is the
-standard way to ship a Python CLI tool — no shell scripts needed.
-
----
-
-## Project Structure
-
-```
-tini-git/
-├── src/tinigit/     # Package source — one module per core Git concept
-│                     #   (repository.py today; objects.py, tree.py, commit.py,
-│                     #    refs.py, ... as the roadmap in docs/PLAN.md progresses)
-├── tests/           # pytest regression tests
-├── demo/            # throwaway scratch scripts, one per phase (see docs/PLAN.md)
-├── docs/            # PRD, architecture, roadmap & publishing guides
-└── pyproject.toml   # package metadata & the `tinigit` CLI entry point
-```
-
-This is a snapshot of the layout, not an exhaustive file list — it will grow
-as new phases add modules. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-for how the pieces relate to each other conceptually.
-
----
-
-## Running Tests
-
-Two layers — see [docs/PLAN.md § How to verify a phase](docs/PLAN.md#how-to-verify-a-phase)
-for the full pattern:
+## Tests
 
 ```bash
-# Scratch scripts (no framework, just run and read the output)
-python demo/scratch_repository.py
-
-# Formal regression tests
 pip install pytest
 pytest -v tests/
 ```
@@ -138,12 +71,15 @@ pytest -v tests/
 
 ## Documentation
 
-- [PRD — scope & goals](docs/PRD.md) — why this project exists, who it's for, what's explicitly out of scope
-- [Architecture — the object model](docs/ARCHITECTURE.md) — blob, tree, commit, refs, HEAD, and how every command builds on them
-- [Spec](docs/SPEC.md) — exact on-disk formats and CLI argument specs
-- [Development Roadmap](docs/PLAN.md) — phase-by-phase checklist, status & how to verify each phase
-- [Modules](docs/modules/) — Vietnamese, per-module deep dives explaining each source file's design decisions
-- [Publishing to PyPI](docs/PUBLISHING.md) — release process
+| | |
+|---|---|
+| [Mục lục](docs/MUC-LUC.md) | Course map, principles, scope |
+| [Chương 0](docs/00-bat-dau.md) – [1](docs/01-mo-hinh-object.md) | Setup; Git's object model, by dissecting a real `.git` |
+| [Chương 2](docs/02-repository.md) – [5](docs/05-commit.md) | The object store: repository, blob, tree, commit |
+| [Chương 6](docs/06-head-va-refs.md) – [8](docs/08-checkout.md) | Pointers: HEAD & refs, branch, checkout |
+| [Chương 9](docs/09-log.md) – [11](docs/11-merge.md) | Reading history: log, diff, merge |
+| [Chương 12](docs/12-remote.md) – [15](docs/15-hieu-nang.md) | Remote, GC, packfile, performance |
+| [Phụ lục A](docs/phu-luc-a-dac-ta.md) · [B](docs/phu-luc-b-doi-chieu-git.md) · [C](docs/phu-luc-c-xuat-ban.md) | On-disk spec · verifying against real `git` · publishing to PyPI |
 
 ---
 
